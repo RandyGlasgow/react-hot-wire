@@ -12,7 +12,9 @@
       "require": "./dist/index.cjs"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
@@ -21,7 +23,13 @@
     "bench": "vitest run bench",
     "typecheck": "tsc --noEmit"
   },
-  "keywords": ["react", "event", "bus", "pubsub", "events"],
+  "keywords": [
+    "react",
+    "event",
+    "bus",
+    "pubsub",
+    "events"
+  ],
   "license": "MIT",
   "peerDependencies": {
     "react": ">=18"
@@ -32,6 +40,7 @@
   "devDependencies": {
     "@testing-library/jest-dom": "^6.4.0",
     "@testing-library/react": "^16.0.0",
+    "@types/node": "^25.9.1",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
     "@types/use-sync-external-store": "^0.0.6",

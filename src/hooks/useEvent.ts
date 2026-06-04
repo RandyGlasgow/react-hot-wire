@@ -8,15 +8,14 @@
 //     always sees the latest closure, without re-subscribing.
 //   - Subscription effect deps are `[bus, name]` only; passing a fresh
 //     handler identity every render must NOT cause unsubscribe/resubscribe.
-//
-// TODO(phase5): swap to typed event map (EventName / EventPayload<K>).
 
 import { useEffect, useLayoutEffect, useRef } from 'react';
+import type { EventName, EventPayload } from '../types';
 import { useBus } from './useBus';
 
-export function useEvent<P = unknown>(
-  name: string,
-  handler: (payload: P) => void,
+export function useEvent<K extends EventName>(
+  name: K,
+  handler: (payload: EventPayload<K>) => void,
 ): void {
   const bus = useBus();
   const ref = useRef(handler);
@@ -27,7 +26,7 @@ export function useEvent<P = unknown>(
 
   useEffect(() => {
     return bus.on(name, (p) => {
-      ref.current(p as P);
+      ref.current(p as EventPayload<K>);
     });
   }, [bus, name]);
 }

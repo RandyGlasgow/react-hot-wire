@@ -13,20 +13,23 @@
 //   - When opts.replay === false and the bus has no last value for this
 //     event, getSnapshot returns undefined; once an emit lands, the normal
 //     getSnapshot path takes over (the stored lastValue).
-//
-// TODO(phase5): swap minimal generic for typed EventName / EventPayload<K>.
 
 import { useCallback } from 'react';
 import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/with-selector';
+import type { EventName, EventPayload } from '../types';
 import { useBus } from './useBus';
 
 export interface UseEventValueOptions {
   replay?: boolean;
 }
 
-export function useEventValue<P = unknown, S = P | undefined>(
-  name: string,
-  selector: (payload: P | undefined) => S = (p) => p as unknown as S,
+export function useEventValue<
+  K extends EventName,
+  S = EventPayload<K> | undefined,
+>(
+  name: K,
+  selector: (payload: EventPayload<K> | undefined) => S = (p) =>
+    p as unknown as S,
   isEqual: (a: S, b: S) => boolean = Object.is,
   opts: UseEventValueOptions = {},
 ): S {
@@ -38,9 +41,9 @@ export function useEventValue<P = unknown, S = P | undefined>(
     [bus, name],
   );
 
-  const getSnapshot = useCallback((): P | undefined => {
+  const getSnapshot = useCallback((): EventPayload<K> | undefined => {
     if (!replay && !bus.hasLast(name)) return undefined;
-    return bus.getSnapshot(name) as P | undefined;
+    return bus.getSnapshot(name) as EventPayload<K> | undefined;
   }, [bus, name, replay]);
 
   // SSR getServerSnapshot: same as getSnapshot. This is a client-only
@@ -52,7 +55,7 @@ export function useEventValue<P = unknown, S = P | undefined>(
     subscribe,
     getSnapshot,
     getServerSnapshot,
-    selector as (snap: P | undefined) => S,
+    selector as (snap: EventPayload<K> | undefined) => S,
     isEqual,
   );
 }

@@ -281,9 +281,9 @@ describe('useEventValue', () => {
 
     function Host() {
       renderCount++;
-      const slice = useEventValue<{ a: number; b: number }, number>(
+      const slice = useEventValue(
         'obj',
-        (p) => (p ? p.a : 0),
+        (p) => (p ? (p as { a: number; b: number }).a : 0),
       );
       lastSlice = slice;
       return null;
